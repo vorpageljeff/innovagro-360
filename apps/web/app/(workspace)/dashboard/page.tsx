@@ -1,4 +1,24 @@
-const metrics=[["Receita do mês","R$ 42.800","+12,4% no período"],["Resultado","R$ 18.900","44,1% de margem"],["Caixa disponível","R$ 31.200","61 dias de runway"],["Forecast comercial","R$ 94.500","94% da meta"]];
-const alerts=[["CRÍTICO","Projeto Santé consumiu 78% das horas e entregou 54%.","Agora"],["ALERTA","R$ 5.800 estão vencidos há mais de 7 dias.","2 contas"],["ALERTA","Oportunidade ACME de R$ 32 mil está sem interação.","6 dias"],["RISCO","Desenvolvimento está projetado em 118% de capacidade.","Próxima semana"]];
-export default function Dashboard(){return <div className="content"><p className="eyebrow">QUINTA-FEIRA, 10 DE SETEMBRO</p><h1 className="title">Bom dia, Jefferson.</h1><p className="subtitle">Aqui está o que merece sua atenção hoje.</p><section className="metrics">{metrics.map(([l,v,t])=><div className="metric" key={l}><div className="metric-label">{l}</div><div className="metric-value">{v}</div><div className="trend">{t}</div></div>)}</section><div className="dashboard-grid"><section className="panel"><div className="panel-head"><span className="panel-title">Atenção da gestão</span><button className="btn">Ver tudo</button></div>{alerts.map(([level,text,time],i)=><div className="attention" key={text}><span className={`pill ${i===0?"danger":"warning"}`}>{level}</span><p>{text}</p><small>{time}</small></div>)}</section><aside className="panel"><div className="panel-head"><span className="panel-title">Próximos 7 dias</span><span className="muted">Financeiro</span></div><div className="list-row"><span>Entradas previstas</span><strong>R$ 18.400</strong></div><div className="list-row"><span>Saídas previstas</span><strong>R$ 11.900</strong></div><div className="list-row"><span>Menor saldo projetado</span><strong>R$ 23.760</strong></div><div className="list-row"><span className="muted">Maior pressão de caixa</span><span>14 set.</span></div></aside></div></div>}
+import Link from "next/link";
 
+const metrics = ["Receita do mês", "Resultado", "Caixa disponível", "Forecast comercial"];
+
+export default function Dashboard() {
+  return <div className="content">
+    <p className="eyebrow">VISÃO GERAL</p>
+    <h1 className="title">Bem-vindo ao InnovAgro 360.</h1>
+    <p className="subtitle">Cadastre seus clientes e projetos para começar.</p>
+    <section className="metrics">{metrics.map((label) => <div className="metric" key={label}>
+      <div className="metric-label">{label}</div><div className="metric-value">—</div>
+      <div className="trend">Aguardando integração dos dados</div>
+    </div>)}</section>
+    <div className="dashboard-grid">
+      <section className="panel"><div className="panel-head"><span className="panel-title">Comece por aqui</span></div>
+        <div className="list-row"><span>Contas e contatos</span><Link className="btn primary" href="/clientes?new=1">Novo cliente</Link></div>
+        <div className="list-row"><span>Entregas e atividades</span><Link className="btn" href="/projetos">Ver projetos</Link></div>
+      </section>
+      <aside className="panel"><div className="panel-head"><span className="panel-title">Próximos 7 dias</span><span className="muted">Financeiro</span></div>
+        <div className="records-empty">Previsões financeiras ainda não integradas.</div>
+      </aside>
+    </div>
+  </div>;
+}

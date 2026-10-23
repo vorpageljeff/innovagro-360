@@ -13,3 +13,20 @@ node_modules/
 dist/
 coverage/
 .DS_Store
+.vercel
+.env*
+
+# Arquivos locais e privados
+.env
+.env.local
+.env.*.local
+node_modules/
+.venv/
+__pycache__/
+.vercel/
+.expo/
+.browser/
+*.dump
+*.db
+*.log
+.DS_Store

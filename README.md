@@ -19,3 +19,9 @@ OpenAPI: `http://localhost:8000/docs`
 Web: `http://localhost:3000`
 
 As instruções de produção para Hostinger e Vercel estão em `deploy/README.md`.
+
+## Acesso ao sistema
+
+[Dashboard publicado](https://innovagro-360.vercel.app/dashboard) · [CRM](https://innovagro-360.vercel.app/crm) · [Painel Vercel](https://vercel.com/vorpageljeffs-projects/innovagro-360)
+
+Consulte [acessos e vínculo de publicação](docs/ACESSOS.md).

@@ -1,0 +1,56 @@
+{
+  "data": "2026-10-23",
+  "origem": "360_CRM_Gestao",
+  "arquivos_incluidos": 108,
+  "exclusoes": [
+    {
+      "path": ".env.local",
+      "reason": "environment"
+    },
+    {
+      "path": ".env.production.example",
+      "reason": "local configuration"
+    },
+    {
+      "path": "deploy/Dockerfile.evolution",
+      "reason": "non-source format"
+    },
+    {
+      "path": "docs/EVOLUTION_ENVIO_463.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/WHATSAPP_IA.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/FLUXO_OPERACIONAL.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/WHATSAPP_LEADS.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/ACESSOS.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/SITE_INTAKE.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/PROSPECCAO_OPERACAO.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/AGENTE_PROSPECCAO_VORAGON.md",
+      "reason": "private operational documentation"
+    },
+    {
+      "path": "docs/CRM_PROSPECCAO.md",
+      "reason": "private operational documentation"
+    }
+  ],
+  "nota": "Publicação de acervo. Credenciais, dados operacionais, sessões e backups não foram incluídos. Não é release de produção."
+}
