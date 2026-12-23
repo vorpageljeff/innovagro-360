@@ -209,3 +209,11 @@ Backend f2a62f6 (voragon-crm-api:entry-f2a62f6), schema 20261009_0006 preservado
 ## Acesso comercial em 22/12/2026
 
 API 7625165 publicada na VPS a partir da imagem de c448521, com alteração somente em app/schemas/auth.py. O login aceita de 6 a 128 caracteres. Para uso sem segundo fator, recomenda-se senha de pelo menos 15 caracteres e preenchimento automático. Interface de produção mantida. Backup externo prévio conferido por leitura integral com pg_restore. Sem migração. Health e duas sessões independentes verificadas com HTTP 200 em /api/auth/login, /crm e /api/crm/leads. Credenciais fora do repositório.
+
+## Cadastro por convite — 22/12/2026
+
+A API 0b0fa61 usa a migração 20261222_0008 e a tabela invitations. A permissão team.invite é concedida ao gestor pelo vínculo de organização. Backup externo anterior restaurado em PostgreSQL 16 isolado. Testes nessa cópia confirmaram cadastro novo, personalização de conta pré-existente com o mesmo ID, login, consulta de leads e rejeição de convite inválido, repetido, usuário sem permissão e e-mail em uso.
+
+No portal, entre em Equipe e escolha Gerar convite. Compartilhe o link em particular com uma pessoa de confiança. Quem possuir o link pode definir nome, e-mail e senha e acessar os dados comerciais da organização. O e-mail é um identificador, sem verificação de caixa postal. O convite vale por sete dias e um único uso. Gerar outro não cancela o anterior. Perfis locais de planejamento não criam acesso. Convites comuns criam novas contas. A personalização de conta pré-provisionada exige um convite específico emitido no servidor, vinculado ao identificador daquela conta. O cadastro fica em https://innovagro-360.vercel.app/cadastro e o acesso em https://innovagro-360.vercel.app/login.
+
+Interface 4368b65 publicada na Vercel em dpl_AMCAfrfJNkWKPnhhFZUihyHwuGYW. Verificação no domínio de produção com os dois usuários confirmou permissão apenas para o gestor, base vazia, formulário em 375 px, preenchimento por link, rejeição de código inválido e confirmação de senha. Convite individual de personalização emitido sem consumo.
