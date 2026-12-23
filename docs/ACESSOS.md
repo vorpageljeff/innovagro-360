@@ -205,3 +205,7 @@ Refinamento do detector publicado na API em ad5579e (imagem voragon-crm-api:fix-
 ## Chat completo em todos os acessos — 09/10/2026
 
 Backend f2a62f6 (voragon-crm-api:entry-f2a62f6), schema 20261009_0006 preservado; frontend 20d2eed, deployment dpl_2DDpwi3uuGyypqZ8p6S6fZPcdyAz. Ver conversa no painel agora abre a caixa de entrada com composer; contato do CRM tem link Abrir chat e responder no WhatsApp para /whatsapp?lead=UUID. Mensagem anteriormente enviada fica no histórico, e a abertura prepara um campo vazio com UUID novo. Resultado incerto mantém proteção contra repetição. Mensagem real recebida, três caminhos de entrada e botão de envio (interceptado) verificados no navegador. Nenhum envio comercial nesta entrega.
+
+## Acesso comercial em 22/12/2026
+
+API 7625165 publicada na VPS a partir da imagem de c448521, com alteração somente em app/schemas/auth.py. O login aceita de 6 a 128 caracteres. Para uso sem segundo fator, recomenda-se senha de pelo menos 15 caracteres e preenchimento automático. Interface de produção mantida. Backup externo prévio conferido por leitura integral com pg_restore. Sem migração. Health e duas sessões independentes verificadas com HTTP 200 em /api/auth/login, /crm e /api/crm/leads. Credenciais fora do repositório.
