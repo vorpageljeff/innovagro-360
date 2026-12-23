@@ -12,6 +12,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
   if (request.method === "POST" && request.headers.get("origin") !== request.nextUrl.origin) return error("Origem inválida.", 403);
   const base = process.env.CRM_API_URL?.replace(/\/$/, "");
   if (!base) return error("O CRM ainda não está conectado ao servidor. Nenhum dado será salvo neste navegador.", 503);
+  const canInvite = route === "invitations" && request.method === "GET";
   const session = route === "session";
   if (session && request.method !== "POST") return error("Método não permitido.", 405);
   const jar = await cookies();
@@ -22,7 +23,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     if (raw && new TextEncoder().encode(raw).length > 1_000_000) return error("Arquivo muito grande. Importe até 100 contatos por lote.", 413);
     if (raw) JSON.parse(raw);
     const query = request.method === "GET" ? request.nextUrl.search : "";
-    const upstream = await fetch(`${base}/${session ? "auth/login" : `crm/${route}`}${query}`, {
+    const upstream = await fetch(`${base}/${canInvite ? "auth/me" : session ? "auth/login" : `crm/${route}`}${query}`, {
       method: request.method, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json", ...(!session ? { Authorization: `Bearer ${token}` } : {}) }, body: raw,
     });
@@ -31,6 +32,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
       if (upstream.status === 401) jar.set("crm_access", "", { ...options, maxAge: 0 });
       return error(typeof data.detail === "string" ? data.detail : "Não foi possível concluir a operação. Confira os dados e tente novamente.", upstream.status);
     }
+    if (canInvite) return NextResponse.json({allowed: data.permissions?.includes("team.invite") === true}, {headers: {"Cache-Control":"no-store"}});
     if (session) {
       if (typeof data.access_token !== "string") return error("Resposta de autenticação inválida.", 502);
       const response = NextResponse.json({ authenticated: true }, { headers: { "Cache-Control": "no-store" } });

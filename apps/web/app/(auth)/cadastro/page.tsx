@@ -7,11 +7,16 @@ export default function Cadastro() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   useEffect(() => {
-    const token = new URLSearchParams(location.hash.slice(1)).get("convite");
-    if (token) {
-      setCode(token);
-      history.replaceState(history.state, "", location.pathname);
+    function readInvite() {
+      const token = new URLSearchParams(location.hash.slice(1)).get("convite");
+      if (token) {
+        setCode(token);
+        history.replaceState(history.state, "", location.pathname);
+      }
     }
+    readInvite();
+    window.addEventListener("hashchange", readInvite);
+    return () => window.removeEventListener("hashchange", readInvite);
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
