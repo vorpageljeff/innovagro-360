@@ -70,3 +70,12 @@ class AuditLog(UUIDPrimaryKey, TenantMixin, Base):
     ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class Invitation(UUIDPrimaryKey, TenantMixin, Base):
+    __tablename__ = "invitations"
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    issuer_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    target_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

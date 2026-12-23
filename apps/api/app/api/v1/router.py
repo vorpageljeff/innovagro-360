@@ -24,3 +24,6 @@ api_router.include_router(whatsapp_messages_router)
 
 from app.api.v1.instagram_messages import router as instagram_messages_router
 api_router.include_router(instagram_messages_router)
+
+from app.api.v1.registration import router as registration_router
+api_router.include_router(registration_router)
