@@ -25,6 +25,7 @@ def create_token(user_id: UUID, organization_id: UUID, token_type: str, expires:
         "org": str(organization_id),
         "type": token_type,
         "iat": now,
+        "issued": now.timestamp(),
         "exp": now + expires,
     }
     return jwt.encode(payload, settings.app_secret_key, algorithm=ALGORITHM)

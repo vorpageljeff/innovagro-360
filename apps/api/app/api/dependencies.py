@@ -32,6 +32,7 @@ async def get_auth_context(credentials: Annotated[HTTPAuthorizationCredentials |
     membership = (await db.execute(select(Membership).where(Membership.user_id == user_id, Membership.organization_id == organization_id, Membership.active.is_(True)))).scalar_one_or_none()
     user = await db.get(User, user_id)
     if not membership or not user or not user.active: raise unauthorized
+    if user.reset_at and payload.get("issued", payload["iat"]) < user.reset_at.timestamp(): raise unauthorized
     permissions = frozenset(p.key for role in membership.roles for p in role.permissions)
     return AuthContext(user, organization_id, permissions)
 

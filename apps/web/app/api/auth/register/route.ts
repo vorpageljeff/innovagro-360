@@ -6,14 +6,14 @@ export async function POST(request: Request) {
   const base = process.env.CRM_API_URL?.replace(/\/$/, "");
   if (!base) return fail("Cadastro indisponível.", 503);
   try {
-    const {email, full_name, password, code} = await request.json();
+    const {email, full_name, password, code, phone, otp} = await request.json();
     const res = await fetch(base + "/auth/register", {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
-      headers: {"Content-Type":"application/json"}, body: JSON.stringify({email, full_name, password, code})
+      headers: {"Content-Type":"application/json"}, body: JSON.stringify({email, full_name, password, code, phone, otp})
     });
     if (!res.ok) {
       const {detail} = await res.json();
-      return fail(typeof detail === "string" ? detail : "Confira o nome, o e-mail, a senha e o código do convite.", res.status);
+      return fail(typeof detail === "string" ? detail : "Confira os dados, o WhatsApp e os códigos.", res.status);
     }
     return NextResponse.json({registered:true}, {status:201});
   } catch {

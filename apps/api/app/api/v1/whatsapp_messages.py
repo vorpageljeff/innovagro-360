@@ -130,6 +130,7 @@ async def conversation(lead_id: UUID, db: DB, auth: Auth):
         for row in records.values():
             key=row.get('key',{});body=row.get('message',{})
             text=body.get('conversation') or body.get('extendedTextMessage',{}).get('text')
+            if str(text).startswith("[InnovAgro 360] Código"): continue
             if not text:
                 for kind,label in [('imageMessage','Imagem'),('videoMessage','Vídeo'),('audioMessage','Áudio'),('documentMessage','Documento')]:
                     if kind in body: text='['+label+'] '+str(body[kind].get('caption',''));break

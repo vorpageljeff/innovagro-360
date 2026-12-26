@@ -9,6 +9,8 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api.dependencies import Auth, DB
 from app.api.v1.auth import digest
+from app.api.v1.recovery import consume, deliver, issue, normalize_phone
+from app.core.config import settings
 from app.core.security import hash_password
 from app.models.identity import Invitation, Membership, Organization, RefreshSession, User
 
@@ -16,8 +18,18 @@ router = APIRouter(tags=["Cadastro"])
 INVITE = "team.invite"
 
 
-class Registration(BaseModel):
+class PhoneRequest(BaseModel):
     code: str = Field(min_length=32, max_length=128)
+    phone: str = Field(max_length=30)
+
+    @field_validator("phone")
+    @classmethod
+    def phone_number(cls, value):
+        return normalize_phone(value)
+
+
+class Registration(PhoneRequest):
+    otp: str = Field(pattern=r"^[0-9]{6}$")
     full_name: str = Field(min_length=2, max_length=160)
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
@@ -45,8 +57,7 @@ async def invite(auth: Auth, db: DB):
     return {"code": code}
 
 
-@router.post("/auth/register", status_code=201)
-async def register(data: Registration, db: DB):
+async def valid_invitation(data, db):
     invalid = HTTPException(400, "Convite inválido, vencido ou já utilizado. Peça outro ao administrador.")
     invitation = await db.scalar(select(Invitation).where(
         Invitation.token_hash == digest(data.code), Invitation.used_at.is_(None)
@@ -61,6 +72,26 @@ async def register(data: Registration, db: DB):
         Membership.active.is_(True), User.active.is_(True)))
     if not issuer or not any(p.key == INVITE for role in issuer.roles for p in role.permissions):
         raise invalid
+    if str(org) != settings.evolution_organization_id:
+        raise invalid
+    return invitation
+
+
+@router.post("/auth/register/phone")
+async def send_phone_code(data: PhoneRequest, db: DB):
+    invitation = await valid_invitation(data, db)
+    otp = await issue(db, f"invite:{invitation.id}", data.phone)
+    if not otp:
+        raise HTTPException(429, "Aguarde 1 minuto entre envios. Limite de 5 por hora.")
+    await deliver(data.phone, otp, "cadastro")
+    return {"sent": True}
+
+
+@router.post("/auth/register", status_code=201)
+async def register(data: Registration, db: DB):
+    invitation = await valid_invitation(data, db)
+    org = invitation.organization_id
+    await consume(db, f"invite:{invitation.id}", data.phone, data.otp)
     email = data.email.lower()
     conflict = HTTPException(409, "E-mail já cadastrado. Entre na sua conta ou use outro e-mail.")
     existing = await db.scalar(select(User.id).where(User.email == email))
@@ -71,14 +102,16 @@ async def register(data: Registration, db: DB):
         user = await db.scalar(select(User).join(Membership).where(
             User.id == invitation.target_id, User.active.is_(True),
             Membership.organization_id == org, Membership.active.is_(True)).with_for_update())
-        if not user or user.id == issuer.user_id:
-            raise invalid
+        if not user or user.id == invitation.issuer_id:
+            raise HTTPException(400, "Convite inválido.")
+        user.reset_at = datetime.now(UTC)
         await db.execute(update(RefreshSession).where(
             RefreshSession.user_id == user.id, RefreshSession.revoked_at.is_(None)
         ).values(revoked_at=datetime.now(UTC)))
     else:
         user = User()
         db.add(user)
+    user.verified_phone = data.phone
     user.email = email
     user.full_name = data.full_name
     user.password_hash = await run_in_threadpool(hash_password, data.password)
@@ -91,5 +124,5 @@ async def register(data: Registration, db: DB):
         await db.commit()
     except IntegrityError as exc:
         await db.rollback()
-        raise conflict from exc
+        raise HTTPException(409, "E-mail ou WhatsApp já cadastrado.") from exc
     return {"registered": True}

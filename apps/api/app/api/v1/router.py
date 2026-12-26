@@ -27,3 +27,6 @@ api_router.include_router(instagram_messages_router)
 
 from app.api.v1.registration import router as registration_router
 api_router.include_router(registration_router)
+
+from app.api.v1.recovery import router as recovery_router
+api_router.include_router(recovery_router)

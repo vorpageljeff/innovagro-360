@@ -26,6 +26,8 @@ class User(UUIDPrimaryKey, TimestampMixin, Base):
     __tablename__ = "users"
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     full_name: Mapped[str] = mapped_column(String(160))
+    verified_phone: Mapped[str | None] = mapped_column(String(15), unique=True)
+    reset_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_hash: Mapped[str] = mapped_column(Text)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -79,3 +81,13 @@ class Invitation(UUIDPrimaryKey, TenantMixin, Base):
     target_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PhoneChallenge(Base):
+    __tablename__ = "phone_challenges"
+    subject: Mapped[str] = mapped_column(String(48), primary_key=True)
+    signature: Mapped[str] = mapped_column(String(64))
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sends: Mapped[int]
+    attempts: Mapped[int]

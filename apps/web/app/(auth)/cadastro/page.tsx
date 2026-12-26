@@ -6,6 +6,23 @@ export default function Cadastro() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState(false);
+  async function sendCode() {
+    setError("");
+    if (code.length < 32) return setError("Informe o código do convite.");
+    if (!/^\+?[1-9][0-9]{9,14}$/.test(phone.replace(/[ ().-]/g, ""))) return setError("Informe o WhatsApp com código do país e DDD.");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/verification", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({action:"register", phone, code:code.trim()})
+      });
+      if (!response.ok) return setError((await response.json()).message);
+      setSent(true);
+    } catch { setError("Falha na conexão. Tente novamente."); }
+    finally { setBusy(false); }
+  }
   useEffect(() => {
     function readInvite() {
       const token = new URLSearchParams(location.hash.slice(1)).get("convite");
@@ -20,6 +37,7 @@ export default function Cadastro() {
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!sent) return sendCode();
     const form = new FormData(event.currentTarget);
     if (form.get("password") !== form.get("confirm")) return setError("As senhas precisam ser iguais.");
     setBusy(true);
@@ -27,7 +45,7 @@ export default function Cadastro() {
     try {
       const response = await fetch("/api/auth/register", {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({full_name:form.get("full_name"), email:form.get("email"), password:form.get("password"), code:code.trim()})
+        body: JSON.stringify({phone, otp:form.get("otp"), full_name:form.get("full_name"), email:form.get("email"), password:form.get("password"), code:code.trim()})
       });
       if (!response.ok) return setError((await response.json()).message);
       setDone(true);
@@ -51,10 +69,17 @@ export default function Cadastro() {
           </label>
           <label className="field">Nome completo<input name="full_name" autoComplete="name" required minLength={2} maxLength={160}/></label>
           <label className="field">E-mail de acesso<input type="email" name="email" autoComplete="email" required maxLength={254}/></label>
+          <label className="field">WhatsApp com código do país
+            <input type="tel" autoComplete="tel" required maxLength={30} value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setSent(false);}} placeholder="+55 ou +595 e número completo"/>
+          </label>
+          <button type="button" className="btn login-submit" disabled={busy} onClick={sendCode}>{sent ? "Reenviar após 1 minuto" : "Receber código pelo WhatsApp"}</button>
+          {sent && <label className="field">Código do WhatsApp (válido por 5 min)
+            <input required name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="6 dígitos"/>
+          </label>}
           <label className="field">Senha<input type="password" name="password" autoComplete="new-password" required minLength={6} maxLength={128} placeholder="Mínimo de 6 caracteres"/></label>
           <label className="field">Confirme sua senha<input type="password" name="confirm" autoComplete="new-password" required minLength={6} maxLength={128}/></label>
           {error && <p role="alert" className="form-error">{error}</p>}
-          <button className="btn primary login-submit" disabled={busy}>{busy ? "Salvando…" : "Criar minha conta"}</button>
+          <button className="btn primary login-submit" disabled={busy || !sent}>{busy ? "Aguarde…" : "Criar minha conta"}</button>
         </form>
         <p className="demo-hint"><a href="/login" style={{color:"var(--accent)",fontSize:14}}>Já tenho conta. Entrar</a></p>
       </>}

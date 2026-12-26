@@ -1,0 +1,7 @@
+services:
+  api:
+    networks: [private, proxy, evolution]
+networks:
+  evolution:
+    external: true
+    name: voragon-crm_evolution
