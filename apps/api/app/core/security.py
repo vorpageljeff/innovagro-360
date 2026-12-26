@@ -18,7 +18,7 @@ def verify_password(password: str, encoded: str) -> bool:
     return password_hash.verify(password, encoded)
 
 
-def create_token(user_id: UUID, organization_id: UUID, token_type: str, expires: timedelta) -> str:
+def create_token(user_id: UUID, organization_id: UUID, token_type: str, expires: timedelta, *, session_id: UUID | None = None, deadline: datetime | None = None) -> str:
     now = datetime.now(UTC)
     payload = {
         "sub": str(user_id),
@@ -28,6 +28,10 @@ def create_token(user_id: UUID, organization_id: UUID, token_type: str, expires:
         "issued": now.timestamp(),
         "exp": now + expires,
     }
+    if session_id is not None:
+        payload["sid"] = str(session_id)
+    if deadline is not None:
+        payload["exp"] = min(payload["exp"], deadline)
     return jwt.encode(payload, settings.app_secret_key, algorithm=ALGORITHM)
 
 

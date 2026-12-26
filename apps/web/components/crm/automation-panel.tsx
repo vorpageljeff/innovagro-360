@@ -1,11 +1,12 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import styles from "./crm.module.css";
 
 type Rule = { id: string; name: string; enabled: boolean; contains: string; reply: string; position: number; handoff: boolean; priority: string | null; status: string | null };
 type Connection = { configured: boolean; bot_enabled: boolean; state: string };
 async function request(path: string, body?: unknown) {
-  const response = await fetch(`/api/crm/${path}`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+  const response = await crmFetch(`/api/crm/${path}`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message ?? "Falha ao acessar automações.");
   return data;

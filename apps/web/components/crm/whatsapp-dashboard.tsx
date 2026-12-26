@@ -1,4 +1,5 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,7 +25,7 @@ const connectionLabels: Record<string, string> = { open: "WhatsApp conectado", c
 const number = (value: number) => value.toLocaleString("pt-BR");
 function timestamp(value: string) { return new Date(value).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
 async function api(path: string, signal?: AbortSignal, body?: unknown) {
-  const response = await fetch(`/api/crm/${path}`, { signal, cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+  const response = await crmFetch(`/api/crm/${path}`, { signal, cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message ?? "Não foi possível atualizar o painel.");
   return data;

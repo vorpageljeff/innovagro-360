@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-const SESSION_TOKEN = process.env.DEMO_SESSION_TOKEN;
-export function middleware(request: NextRequest) {
-  if (!SESSION_TOKEN || request.cookies.get("innovagro_session")?.value !== SESSION_TOKEN) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+import { sessionCookie, webSession } from "./app/api/web-session";
+
+export async function middleware(request: NextRequest) {
+  const secret = request.cookies.get(sessionCookie)?.value;
+  if (secret) {
+    try {
+      const check = await webSession("renew",secret);
+      if (check.ok) return NextResponse.next();
+      if (check.status !== 401) throw new Error();
+    } catch {
+      return new NextResponse("CRM temporariamente indisponível. Recarregue em instantes.",{status:503});
+    }
   }
-  return NextResponse.next();
+  const login = new URL("/login",request.url);
+  login.searchParams.set("next",request.nextUrl.pathname + request.nextUrl.search);
+  if (secret) login.searchParams.set("expired","1");
+  return NextResponse.redirect(login);
 }
-export const config = { matcher: ["/dashboard/:path*", "/crm/:path*", "/whatsapp/:path*", "/agenda/:path*", "/clientes/:path*", "/projetos/:path*", "/equipe/:path*", "/financeiro/:path*", "/indicadores/:path*", "/copiloto/:path*", "/configuracoes/:path*"] };
+export const config = { matcher: ["/dashboard/:path*", "/crm/:path*", "/instagram/:path*", "/whatsapp/:path*", "/agenda/:path*", "/clientes/:path*", "/projetos/:path*", "/equipe/:path*", "/financeiro/:path*", "/indicadores/:path*", "/copiloto/:path*", "/configuracoes/:path*"] };

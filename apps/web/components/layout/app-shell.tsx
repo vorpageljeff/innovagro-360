@@ -1,4 +1,5 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -24,7 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (stopped || running || document.hidden) return;
       running = true;
       try {
-        const response = await fetch("/api/crm/evolution/inbox", { cache: "no-store" });
+        const response = await crmFetch("/api/crm/evolution/inbox", { cache: "no-store" });
         if (!response.ok) return;
         const data = await response.json();
         if (!stopped) { setUnread(data.unread); document.title = data.unread ? `(${data.unread}) WhatsApp · Voragon CRM` : originalTitle; }
@@ -36,5 +37,5 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", refresh); document.title = originalTitle; };
   }, []);
   const current = groups.flatMap((group) => group.items).find((item) => pathname.startsWith(item.href))?.label ?? (pathname === "/configuracoes" ? "Configurações" : "Workspace");
-  return <div className="shell"><aside className="sidebar"><div className="brand"><b className="brand-mark">360</b><span>InnovAgro</span></div><nav>{groups.map((group) => <div key={group.label || "home"}>{group.label ? <div className="nav-label">{group.label}</div> : null}{group.items.map((item) => { const Icon = item.icon; const active = pathname === item.href || pathname.startsWith(`${item.href}/`); return <Link className={`nav-item ${active ? "active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined}><Icon /><span>{item.label}</span>{item.href === "/whatsapp" && unread > 0 && <strong aria-label={`${unread} mensagens não lidas`} style={{ background: "#237449", color: "white", borderRadius: 20, padding: "2px 7px", fontSize: 11 }}>{unread}</strong>}</Link>; })}</div>)}</nav><Link className="sidebar-foot" href="/configuracoes"><Settings size={16} /><span>Configurações</span></Link></aside><main className="main"><header className="topbar"><span className="muted">Workspace / {current}</span><div className="top-actions"><button className="btn"><Search size={15} /> Buscar <kbd>⌘ K</kbd></button><Link className="btn primary" href="/crm?new=1"><Plus size={15} /> Criar</Link><Link className="btn" href="/whatsapp" aria-label={`WhatsApp: ${unread} mensagens não lidas`}><Bell size={16} />{unread > 0 && <strong>{unread}</strong>}</Link></div></header>{children}</main></div>;
+  return <div className="shell"><aside className="sidebar"><div className="brand"><b className="brand-mark">360</b><span>InnovAgro</span></div><nav>{groups.map((group) => <div key={group.label || "home"}>{group.label ? <div className="nav-label">{group.label}</div> : null}{group.items.map((item) => { const Icon = item.icon; const active = pathname === item.href || pathname.startsWith(`${item.href}/`); return <Link prefetch={false} className={`nav-item ${active ? "active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined}><Icon /><span>{item.label}</span>{item.href === "/whatsapp" && unread > 0 && <strong aria-label={`${unread} mensagens não lidas`} style={{ background: "#237449", color: "white", borderRadius: 20, padding: "2px 7px", fontSize: 11 }}>{unread}</strong>}</Link>; })}</div>)}</nav><Link prefetch={false} className="sidebar-foot" href="/configuracoes"><Settings size={16} /><span>Configurações</span></Link></aside><main className="main"><header className="topbar"><span className="muted">Workspace / {current}</span><div className="top-actions"><button className="btn"><Search size={15} /> Buscar <kbd>⌘ K</kbd></button><Link prefetch={false} className="btn primary" href="/crm?new=1"><Plus size={15} /> Criar</Link><Link prefetch={false} className="btn" href="/whatsapp" aria-label={`WhatsApp: ${unread} mensagens não lidas`}><Bell size={16} />{unread > 0 && <strong>{unread}</strong>}</Link><form action="/api/auth/logout" method="post"><button className="btn" type="submit">Sair</button></form></div></header>{children}</main></div>;
 }

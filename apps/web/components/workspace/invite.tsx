@@ -1,10 +1,11 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 import { useEffect, useState } from "react";
 
 export function Invite() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   useEffect(() => {
-    fetch("/api/crm/invitations", {cache:"no-store"})
+    crmFetch("/api/crm/invitations", {cache:"no-store"})
       .then(async res => {
         if (!res.ok) throw new Error();
         setAllowed((await res.json()).allowed);
@@ -18,7 +19,7 @@ export function Invite() {
     setBusy(true);
     setMessage("");
     try {
-      const res = await fetch("/api/crm/invitations", {method:"POST"});
+      const res = await crmFetch("/api/crm/invitations", {method:"POST"});
       const data = await res.json();
       if (!res.ok) return setMessage(data.message || "Entre novamente para gerar o convite.");
       setLink(location.origin + "/cadastro#convite=" + data.code);

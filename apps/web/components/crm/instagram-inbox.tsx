@@ -1,4 +1,5 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink, Instagram } from "lucide-react";
@@ -8,7 +9,7 @@ type Lead = { id: string; name: string; instagram: string; city: string; status:
 type Message = { id: string; direction: "incoming" | "outgoing"; text: string; at: string; source?: "manual" | "webhook" };
 
 async function request(path: string, body?: unknown) {
-  const response = await fetch(`/api/crm/${path}`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+  const response = await crmFetch(`/api/crm/${path}`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message ?? "Não foi possível consultar o Instagram.");
   return data;

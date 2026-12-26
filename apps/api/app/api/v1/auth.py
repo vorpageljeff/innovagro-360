@@ -14,12 +14,17 @@ def digest(token: str) -> str: return hashlib.sha256(token.encode()).hexdigest()
 def issue_pair(user_id: UUID, organization_id: UUID) -> TokenPair:
     return TokenPair(access_token=create_token(user_id, organization_id, "access", timedelta(minutes=settings.access_token_minutes)), refresh_token=create_token(user_id, organization_id, "refresh", timedelta(days=settings.refresh_token_days)))
 
-@router.post("/login", response_model=TokenPair)
-async def login(data: LoginRequest, db: DB) -> TokenPair:
+async def authenticate(data: LoginRequest, db: DB):
     query = select(User, Organization).join(Membership, Membership.user_id == User.id).join(Organization, Organization.id == Membership.organization_id).where(User.email == data.email.lower(), Organization.slug == data.organization_slug, User.active.is_(True), Organization.active.is_(True), Membership.active.is_(True))
     row = (await db.execute(query.with_for_update(of=User))).one_or_none()
     if row is None or not verify_password(data.password, row.User.password_hash):
         raise HTTPException(status_code=401, detail="E-mail, senha ou organização inválidos.")
+    return row
+
+
+@router.post("/login", response_model=TokenPair)
+async def login(data: LoginRequest, db: DB) -> TokenPair:
+    row = await authenticate(data, db)
     pair = issue_pair(row.User.id, row.Organization.id)
     db.add(RefreshSession(user_id=row.User.id, organization_id=row.Organization.id, token_hash=digest(pair.refresh_token), expires_at=datetime.now(UTC) + timedelta(days=settings.refresh_token_days)))
     await db.commit()

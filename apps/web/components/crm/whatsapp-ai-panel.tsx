@@ -1,4 +1,5 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 
 import { useEffect, useState } from "react";
 
@@ -11,7 +12,7 @@ export function WhatsAppAIPanel() {
   const [error, setError] = useState("");
   useEffect(() => {
     const abort = new AbortController();
-    void fetch("/api/crm/evolution/ai/status", { cache: "no-store", signal: abort.signal })
+    void crmFetch("/api/crm/evolution/ai/status", { cache: "no-store", signal: abort.signal })
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.message ?? "Não foi possível consultar a IA."); return data; })
       .then(data => { if (!abort.signal.aborted) setStatus(data); })
       .catch(e => { if (!abort.signal.aborted) setError(e.message); });

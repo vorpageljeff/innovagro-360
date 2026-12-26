@@ -1,4 +1,5 @@
 "use client";
+import { crmFetch } from "@/components/crm/session-fetch";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import styles from "./whatsapp-leads.module.css";
@@ -11,7 +12,7 @@ type Conversation = { lead_id: string; read_ids: string[]; messages: { id: strin
 const priorities: Record<string, string> = { baixa: "Baixa", media: "Média", alta: "Alta", urgente: "Urgente" };
 const statuses: Record<string, string> = { aguardando: "Aguardando", respondeu: "Respondeu", sem_interesse: "Sem interesse", convertido: "Convertido" };
 async function request(path: string, signal?: AbortSignal, body?: unknown) {
-  const response = await fetch(`/api/crm/${path}`, { cache: "no-store", signal, ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+  const response = await crmFetch(`/api/crm/${path}`, { cache: "no-store", signal, ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message ?? "Não foi possível consultar os leads.");
   return data;

@@ -30,3 +30,6 @@ api_router.include_router(registration_router)
 
 from app.api.v1.recovery import router as recovery_router
 api_router.include_router(recovery_router)
+
+from app.api.v1.web_session import router as web_session_router
+api_router.include_router(web_session_router)
