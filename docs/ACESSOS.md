@@ -225,3 +225,13 @@ Versão 34df23d, migração 20261226_0009 e Vercel dpl_Fa4jPiAZ3wRWZtu6eJTQFwJgX
 O link https://innovagro-360.vercel.app/recuperar solicita o e-mail. O código vale cinco minutos, com até cinco tentativas e cinco envios por hora, separados por pelo menos um minuto. A nova senha deve ter de 12 a 128 caracteres. A troca invalida as sessões anteriores e convites de personalização da conta. Mensagens de código são filtradas da conversa compartilhada no CRM. Restrinja o acesso aos dispositivos da linha remetente e ao provedor.
 
 Backup externo restaurado em banco isolado antes da migração. Teste apps/api/tests/whatsapp_flow.py passou com transporte simulado. Em produção foram verificados o estado da instância, os destinos via consulta do provedor, a interface em 375 e 1366 pixels, a solicitação para endereço inexistente e a rejeição de código inválido. Nenhum código foi enviado no teste. Entrega real ainda não confirmada.
+
+## Sessão do portal em 26/12/2026
+
+Versão ce6cc6c. O login do portal usa /api/v1/auth/web/login, /renew e /logout com a tabela refresh_sessions existente, sem migração. Cada navegador recebe uma sessão individual com limite fixo de oito horas desde a entrada. Uma consulta do CRM renova o acesso curto se necessário. Abas simultâneas compartilham o mesmo prazo. A renovação não prorroga o vencimento final. A ação Sair encerra a sessão do navegador e a recuperação de senha invalida as sessões anteriores da conta.
+
+O Kanban usa somente o login inicial, sem o campo de organização. Sessão encerrada leva a /login com retorno à página de origem. Erro de rede ou indisponibilidade do servidor não deve disparar reenvio automático de gravações. Abas de versões anteriores devem ser recarregadas e o usuário precisa entrar uma vez no novo fluxo.
+
+Backup externo e restauração isolada conferidos. Os testes web_session_flow.py e whatsapp_flow.py passaram em cópia isolada. Navegador local validou login, leitura do Kanban, três renovações concorrentes, saída em 375 px e redirecionamento. O prazo foi testado por simulação de vencimento no banco isolado.
+
+Vercel dpl_794QGnj9swJQVA6mWr1kkHpzcb9A promovida. Domínio de produção verificado com sessão ausente e inválida, redirecionamento ao login, rota antiga removida (404), contatos sem autorização (401) e saída. API saudável e linha empresarial conectada. Teste autenticado feito apenas na cópia isolada.
